@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Command: Colony Rising</title>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Courier New', monospace;
+      text-align: center;
+      margin: 30px;
+    }
+    h1 { color: #60a5fa; }
+    button {
+      margin: 6px;
+      padding: 8px 16px;
+      background-color: #1e3a8a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    .section {
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px auto;
+      max-width: 400px;
+      background-color: #1e293b;
+    }
+    #message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🪐 Star Command: Colony Rising</h1>
+
+  <div class="section">
+    <p>⚡ Energy: <span id="energy">100</span></p>
+    <p>⛏️ Metal: <span id="metal">50</span></p>
+    <p>👨‍🚀 Population: <span id="population">5</span></p>
+    <p>❤️ Base HP: <span id="baseHP">100</span></p>
+  </div>
+
+  <div class="section">
+    <button id="buildSolar">Build Solar Station (-50 metal)</button>
+    <button id="buildMine">Build Mine (-40 energy)</button>
+    <button id="trainWorker">Train Colonist (-30 energy, -20 metal)</button>
+  </div>
+
+  <div class="section">
+    <p>🚀 Ships: <span id="ships">0</span></p>
+    <p>🛡️ Turrets: <span id="turrets">0</span></p>
+    <p>👾 Enemy HP: <span id="enemyHP">100</span></p>
+    <button id="buildShip">Build Ship (-50 metal)</button>
+    <button id="buildTurret">Build Turret (-80 metal, -20 energy)</button>
+  </div>
+
+  <p id="message"></p>
+
+  <script>
+    // --- Colony Stats ---
+    let energy = 100;
+    let metal = 50;
+    let population = 5;
+    let baseHP = 100;
+
+    // --- Units & Defenses ---
+    let ships = 0;
+    let turrets = 0;
+
+    // --- Enemies ---
+    let enemyHP = 100;
+
+    // --- DOM Elements ---
+    const e = id => document.getElementById(id);
+    const update = () => {
+      e("energy").textContent = Math.floor(energy);
+      e("metal").textContent = Math.floor(metal);
+      e("population").textContent = population;
+      e("baseHP").textContent = baseHP;
+      e("ships").textContent = ships;
+      e("turrets").textContent = turrets;
+      e("enemyHP").textContent = enemyHP;
+    };
+
+    const message = e("message");
+
+    // --- Buttons ---
+    e("buildSolar").onclick = () => {
+      if (metal >= 50) {
+        metal -= 50;
+        energy += 10;
+        message.textContent = "Built a Solar Station ☀️";
+      } else message.textContent = "Not enough metal!";
+      update();
+    };
+
+    e("buildMine").onclick = () => {
+      if (energy >= 40) {
+        energy -= 40;
+        metal += 10;
+        message.textContent = "Built a Mining Station ⛏️";
+      } else message.textContent = "Not enough energy!";
+      update();
+    };
+
+    e("trainWorker").onclick = () => {
+      if (energy >= 30 && metal >= 20) {
+        energy -= 30;
+        metal -= 20;
+        population++;
+        message.textContent = "Trained a new Colonist 👨‍🚀";
+      } else message.textContent = "Not enough resources!";
+      update();
+    };
+
+    e("buildShip").onclick = () => {
+      if (metal >= 50) {
+        metal -= 50;
+        ships++;
+        message.textContent = "Built a new Ship 🚀";
+      } else message.textContent = "Not enough metal!";
+      update();
+    };
+
+    e("buildTurret").onclick = () => {
+      if (metal >= 80 && energy >= 20) {
+        metal -= 80;
+        energy -= 20;
+        turrets++;
+        message.textContent = "Built a Turret 🛡️";
+      } else message.textContent = "Not enough resources!";
+      update();
+    };
+
+    // --- Game Loop ---
+    const loop = setInterval(() => {
+      // Resource production
+      energy += population * 2;   // colonists make energy
+      metal += population * 1.5;  // colonists mine metal
+
+      // Enemy attacks
+      if (enemyHP > 0) {
+        let damage = Math.max(0, 10 - turrets * 2);
+        baseHP -= damage;
+        if (baseHP <= 0) {
+          baseHP = 0;
+          message.textContent = "💀 Your colony has fallen!";
+          clearInterval(loop);
+        }
+      }
+
+      // Ships attack enemy
+      if (ships > 0 && enemyH
